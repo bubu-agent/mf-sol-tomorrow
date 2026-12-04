@@ -10,6 +10,7 @@ against the competition gate and writes it out.
 """
 
 import os
+import re
 import sys
 
 ENTRY_TEXT = (
@@ -33,6 +34,16 @@ def validate(text: str) -> None:
     if not text.strip():
         raise ValueError("entry must not be only whitespace")
     text.encode("utf-8")  # raises UnicodeEncodeError if not valid UTF-8
+    # A sharp call must be falsifiable: it needs a concrete dollar price
+    # ("$" followed by digits) and an explicit invalidation marker, so a
+    # vague prediction can never be written out as an entry.
+    if not re.search(r"\$\d", text):
+        raise ValueError("entry must contain a dollar price ('$' followed by digits)")
+    if not re.search(r"\b(wrong|invalid|breaks)\b", text, re.IGNORECASE):
+        raise ValueError(
+            "entry must state an invalidation condition "
+            "('wrong', 'invalid' or 'breaks')"
+        )
 
 
 def main() -> int:
